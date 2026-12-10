@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2,
   Download,
   Film,
   Headphones,
@@ -81,7 +80,11 @@ export function App() {
     if (typeof window === 'undefined') return false;
     return (
       window.matchMedia('(display-mode: standalone)').matches ||
-      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone) ||
+      document.referrer.startsWith('android-app://') ||
+      localStorage.getItem('pulsewave-pwa-installed') === '1'
     );
   });
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
@@ -110,16 +113,35 @@ export function App() {
     const handleInstall = (e: Event) => {
       e.preventDefault();
       setInstallPrompt(e as BeforeInstallPromptEvent);
+      setIsInstalledPwa(false);
+      localStorage.removeItem('pulsewave-pwa-installed');
+    };
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+      setIsInstalledPwa(true);
+      setShowInstallGuide(false);
+      localStorage.setItem('pulsewave-pwa-installed', '1');
+    };
+    const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+    const handleDisplayModeChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setIsInstalledPwa(true);
+        localStorage.setItem('pulsewave-pwa-installed', '1');
+      }
     };
     const onOnline = () => setIsOffline(false);
     const onOffline = () => setIsOffline(true);
 
     window.addEventListener('beforeinstallprompt', handleInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    standaloneQuery.addEventListener('change', handleDisplayModeChange);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      standaloneQuery.removeEventListener('change', handleDisplayModeChange);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
@@ -558,11 +580,7 @@ export function App() {
                 <WifiOff size={13} /> Offline Mode
               </span>
             )}
-            {isInstalledPwa ? (
-              <span className="source-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <CheckCircle2 size={13} /> PWA Terpasang
-              </span>
-            ) : (
+            {!isInstalledPwa && (
               <button type="button" className="btn btn-primary" onClick={handleInstallPwa}>
                 <Smartphone size={15} /> Install App
               </button>
