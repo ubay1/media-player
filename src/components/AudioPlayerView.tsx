@@ -237,7 +237,7 @@ export const AudioPlayerView: React.FC<AudioPlayerViewProps> = ({
                 </button>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className="volume-group" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <select
                   value={playbackRate}
                   onChange={(e) => onPlaybackRateChange(Number(e.target.value))}

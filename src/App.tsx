@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CheckCircle2,
   Download,
   Film,
   Headphones,
   Pause,
   Play,
   Settings,
+  Share,
   Smartphone,
   WifiOff,
+  X,
 } from 'lucide-react';
 import type { ActiveMenu, AppSettings, MediaItem, MediaKind, StorageStats } from './types/media';
 import {
@@ -72,7 +75,15 @@ export function App() {
   // Modals & PWA state
   const [addModalKind, setAddModalKind] = useState<MediaKind | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalledPwa, setIsInstalledPwa] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+    );
+  });
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -411,12 +422,16 @@ export function App() {
   };
 
   const handleInstallPwa = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice.outcome === 'accepted') {
-      setInstallPrompt(null);
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setInstallPrompt(null);
+        setIsInstalledPwa(true);
+      }
+      return;
     }
+    setShowInstallGuide(true);
   };
 
   const usagePct =
@@ -495,6 +510,12 @@ export function App() {
             </div>
           </div>
 
+          {!isInstalledPwa && (
+            <button type="button" className="btn btn-primary" onClick={handleInstallPwa}>
+              <Smartphone size={16} /> Install App
+            </button>
+          )}
+
           <button type="button" className="btn" onClick={() => setShowSettings(true)}>
             <Settings size={16} /> Cloud &amp; Storage
           </button>
@@ -503,6 +524,16 @@ export function App() {
 
       {/* Main Content */}
       <main className="main-area">
+        <div className="mobile-brand">
+          <div className="brand-icon" style={{ width: 32, height: 32, borderRadius: 10 }}>
+            <Headphones size={16} />
+          </div>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: '0.98rem', lineHeight: 1.1 }}>PulseWave</div>
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Media Hub PWA</div>
+          </div>
+        </div>
+
         <header className="topbar">
           <div>
             <h2 className="page-title">
@@ -527,9 +558,13 @@ export function App() {
                 <WifiOff size={13} /> Offline Mode
               </span>
             )}
-            {installPrompt && (
+            {isInstalledPwa ? (
+              <span className="source-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <CheckCircle2 size={13} /> PWA Terpasang
+              </span>
+            ) : (
               <button type="button" className="btn btn-primary" onClick={handleInstallPwa}>
-                <Smartphone size={15} /> Install PWA
+                <Smartphone size={15} /> Install App
               </button>
             )}
             <button type="button" className="btn" onClick={() => setShowSettings(true)}>
@@ -685,26 +720,40 @@ export function App() {
         />
       )}
 
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 20,
-            right: 20,
-            padding: '12px 18px',
-            borderRadius: 'var(--radius-md)',
-            background: 'rgba(20, 20, 36, 0.96)',
-            border: '1px solid var(--border-accent)',
-            color: '#fff',
-            fontSize: '0.86rem',
-            zIndex: 80,
-            boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
-          }}
-        >
-          {toast}
+      {showInstallGuide && (
+        <div className="modal-backdrop" onClick={() => setShowInstallGuide(false)}>
+          <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Smartphone size={18} style={{ color: 'var(--accent-cyan)' }} /> Install PulseWave PWA
+              </h3>
+              <button type="button" className="btn btn-icon" onClick={() => setShowInstallGuide(false)} aria-label="Tutup">
+                <X size={16} />
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              <div style={{ padding: 12, borderRadius: 'var(--radius-md)', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Android (Chrome / Edge):</strong>
+                <br />
+                Ketuk menu titik tiga (⋮) di pojok kanan atas browser, lalu pilih <strong>Install app</strong> / <strong>Tambahkan ke layar utama</strong>.
+              </div>
+              <div style={{ padding: 12, borderRadius: 'var(--radius-md)', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>iPhone / iPad (Safari):</strong>
+                <br />
+                Ketuk tombol <Share size={13} style={{ verticalAlign: 'middle' }} /> <strong>Share</strong> di bawah Safari, lalu pilih <strong>Add to Home Screen</strong>.
+              </div>
+              <div style={{ padding: 12, borderRadius: 'var(--radius-md)', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-subtle)' }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Desktop (Chrome / Edge):</strong>
+                <br />
+                Klik ikon <strong>Install</strong> di sisi kanan address bar (atau buka melalui HTTPS / <code>localhost</code> agar tombol install otomatis muncul).
+              </div>
+            </div>
+          </div>
         </div>
       )}
+
+      {/* Toast Notification */}
+      {toast && <div className="toast-banner">{toast}</div>}
     </div>
   );
 }

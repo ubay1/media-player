@@ -161,8 +161,8 @@ export const DownloaderView: React.FC<DownloaderViewProps> = ({
         </div>
 
         <form onSubmit={handleStartDownload} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 280px', position: 'relative' }}>
+          <div className="downloader-form-grid">
+            <div style={{ position: 'relative', minWidth: 0 }}>
               <Link2
                 size={16}
                 style={{
@@ -188,7 +188,6 @@ export const DownloaderView: React.FC<DownloaderViewProps> = ({
               value={format}
               onChange={(e) => setFormat(e.target.value as 'mp4' | 'mp3' | 'webm' | 'm4a')}
               className="input-field"
-              style={{ width: 125 }}
               aria-label="Format file"
             >
               <option value="mp4">MP4 Video</option>
@@ -201,7 +200,6 @@ export const DownloaderView: React.FC<DownloaderViewProps> = ({
               value={quality}
               onChange={(e) => setQuality(e.target.value)}
               className="input-field"
-              style={{ width: 120 }}
               aria-label="Kualitas"
             >
               <option value="1080p">1080p HD</option>

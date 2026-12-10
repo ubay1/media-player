@@ -35,6 +35,8 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -425,6 +427,39 @@ button {
   gap: 6px;
   overflow-x: auto;
   padding-bottom: 4px;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.downloader-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px 120px auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+.toast-banner {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 20, 36, 0.96);
+  border: 1px solid var(--border-accent);
+  color: #fff;
+  font-size: 0.86rem;
+  z-index: 80;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-width: calc(100vw - 32px);
 }
 
 .pill {
@@ -615,18 +650,47 @@ button {
     display: none;
   }
 
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
   .main-area {
-    padding: 18px 16px 145px;
+    padding: 16px 14px 150px;
+    width: 100%;
+  }
+
+  .topbar {
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .player-grid {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .downloader-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .downloader-form-grid > :first-child,
+  .downloader-form-grid > :last-child {
+    grid-column: 1 / -1;
   }
 
   .mini-player-bar {
     left: 12px;
     right: 12px;
-    bottom: 74px;
+    bottom: 72px;
+    padding: 10px 12px;
   }
 
   .mobile-nav {
@@ -637,7 +701,7 @@ button {
     left: 0;
     right: 0;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    background: rgba(11, 11, 19, 0.95);
+    background: rgba(11, 11, 19, 0.96);
     border-top: 1px solid var(--border-subtle);
     backdrop-filter: blur(18px);
     z-index: 40;
@@ -658,5 +722,81 @@ button {
 
   .mobile-nav-btn.active {
     color: #c4b5fd;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-title {
+    font-size: 1.28rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .now-playing-card,
+  .playlist-card {
+    padding: 16px;
+  }
+
+  .art-stage {
+    min-height: 180px;
+  }
+
+  .art-stage img {
+    height: 195px;
+  }
+
+  .embed-frame {
+    height: 290px;
+  }
+
+  .controls-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .transport-group {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .volume-group {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .btn {
+    padding: 9px 13px;
+    font-size: 0.82rem;
+  }
+
+  .btn-icon {
+    padding: 8px;
+  }
+
+  .tabs-bar {
+    gap: 4px;
+  }
+
+  .tab-item {
+    font-size: 0.75rem;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .modal-panel {
+    padding: 16px;
+  }
+
+  .toast-banner {
+    left: 16px;
+    right: 16px;
+    top: 14px;
+    text-align: center;
   }
 }
